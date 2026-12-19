@@ -87,10 +87,10 @@ RUN shellcheck --severity=error -s sh \
 
 # Reference image and clevis client used by the compatibility test only
 # (tests/compat.sh); declared here so Renovate keeps their digests current.
-FROM padhihomelab/tang:latest@sha256:3a9a5b1d07c70e97d6a3b56919acedf2abcd6b5e9ded132531123c719e0b267e AS padhi-reference
+FROM padhihomelab/tang:latest@sha256:e635eb43cd23c83dea92baefb03294f5beed82b8a15b48a797bee145d843ffb6 AS padhi-reference
 
 
-FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS clevis
+FROM debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS clevis
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends clevis curl \
