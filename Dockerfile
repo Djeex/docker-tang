@@ -5,7 +5,7 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 # renovate: datasource=github-tags depName=latchset/jose
 ARG JOSE_VERSION=v15
 # renovate: datasource=github-tags depName=latchset/tang
-ARG TANG_VERSION=v16
+ARG TANG_VERSION=v17
 
 RUN apk add --no-cache \
         build-base \
