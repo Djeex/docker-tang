@@ -1,7 +1,7 @@
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS builder
 
 # Alpine ships no tang package, so tang and jose are built from their release
-# tags (same code as padhihomelab/tang: tangd 15 + jose 15).
+# tags.
 # renovate: datasource=github-tags depName=latchset/jose
 ARG JOSE_VERSION=v16
 # renovate: datasource=github-tags depName=latchset/tang
@@ -21,8 +21,12 @@ RUN git clone --depth 1 --branch "$JOSE_VERSION" https://github.com/latchset/jos
     && meson setup /src/jose/build /src/jose --prefix=/usr/local --buildtype=release \
     && meson install -C /src/jose/build
 
+# tang builds with werror=true. GCC reports a false format-overflow in its test
+# code (tests/test-keys.c, v17), so only that warning is not fatal. Drop the
+# exception once upstream builds without it.
 RUN git clone --depth 1 --branch "$TANG_VERSION" https://github.com/latchset/tang.git /src/tang \
     && meson setup /src/tang/build /src/tang --prefix=/usr/local --buildtype=release \
+        -Dc_args=-Wno-error=format-overflow \
     && meson install -C /src/tang/build
 
 
