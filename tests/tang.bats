@@ -8,6 +8,8 @@ bats_require_minimum_version 1.5.0
 
 ENTRYPOINT=/usr/local/bin/docker-entrypoint
 BASE=http://127.0.0.1:8080
+# tangd 17 also generates one post-quantum key per ML-KEM variant.
+GENERATED_ALGS=ECMR,ES512,ML-KEM-1024,ML-KEM-512,ML-KEM-768
 
 setup() {
     cd /app || exit 1
@@ -63,6 +65,23 @@ db_thumbprints() {
     find /db -name '*.jwk' -exec basename {} .jwk \; | sort
 }
 
+# Algorithms of the key files in /db, sorted, comma separated.
+db_algs() {
+    cat /db/*.jwk | jq -r .alg | sort | paste -sd, -
+}
+
+# Thumbprints computed from the content of every key file in /db, sorted.
+computed_thumbprints() {
+    for f in /db/*.jwk; do jose jwk thp -i "$f"; echo; done | sort
+}
+
+# Thumbprints of the classical (non ML-KEM) key files in /db, sorted.
+db_classical_thumbprints() {
+    for f in /db/*.jwk; do
+        case "$(jq -r .alg "$f")" in ML-KEM-*) ;; *) basename "$f" .jwk ;; esac
+    done | sort
+}
+
 # Generate a tang key pair in /db the way tangd names them (<thp>.jwk).
 seed_keys() {
     for alg in ES512 ECMR; do
@@ -79,7 +98,7 @@ seed_keys() {
     wait_for_url "$BASE/nope"
     [ -z "$(ls -A /db)" ]
     curl -fsS "$BASE/adv" >/dev/null
-    [ "$(find /db -name '*.jwk' | wc -l)" -eq 2 ]
+    [ "$(db_algs)" = "$GENERATED_ALGS" ]
 }
 
 @test "/adv serves a signed JWS advertising one ES512 and one ECMR key" {
@@ -100,7 +119,9 @@ seed_keys() {
 @test "generated keys are 0440 <thumbprint>.jwk files owned by 12345:23456" {
     start_server
     wait_for_url "$BASE/adv"
-    [ "$(adv_thumbprints)" = "$(db_thumbprints)" ]
+    [ "$(db_algs)" = "$GENERATED_ALGS" ]
+    [ "$(computed_thumbprints)" = "$(db_thumbprints)" ]
+    [ "$(adv_thumbprints)" = "$(db_classical_thumbprints)" ]
     for f in /db/*.jwk; do
         [ "$(stat -c '%a %u:%g' "$f")" = "440 12345:23456" ]
     done
@@ -120,11 +141,12 @@ seed_keys() {
     start_server
     wait_for_url "$BASE/adv"
     first="$(adv_thumbprints)"
+    keys="$(db_thumbprints)"
     stop_server
     start_server
     wait_for_url "$BASE/adv"
     [ "$(adv_thumbprints)" = "$first" ]
-    [ "$(find /db -name '*.jwk' | wc -l)" -eq 2 ]
+    [ "$(db_thumbprints)" = "$keys" ]
 }
 
 # ---- HTTP surface ----------------------------------------------------------
