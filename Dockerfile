@@ -3,7 +3,7 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 # Alpine ships no tang package, so tang and jose are built from their release
 # tags (same code as padhihomelab/tang: tangd 15 + jose 15).
 # renovate: datasource=github-tags depName=latchset/jose
-ARG JOSE_VERSION=v15
+ARG JOSE_VERSION=v16
 # renovate: datasource=github-tags depName=latchset/tang
 ARG TANG_VERSION=v17
 
