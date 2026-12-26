@@ -1,4 +1,4 @@
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS builder
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS builder
 
 # Alpine ships no tang package, so tang and jose are built from their release
 # tags.
@@ -30,7 +30,7 @@ RUN git clone --depth 1 --branch "$TANG_VERSION" https://github.com/latchset/tan
     && meson install -C /src/tang/build
 
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS base
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS base
 
 # apk upgrade pulls Alpine security fixes released after the base image was
 # cut; the weekly scheduled CI rebuild relies on it.
@@ -94,7 +94,7 @@ RUN shellcheck --severity=error -s sh \
 FROM padhihomelab/tang:latest@sha256:e635eb43cd23c83dea92baefb03294f5beed82b8a15b48a797bee145d843ffb6 AS padhi-reference
 
 
-FROM debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS clevis
+FROM debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS clevis
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends clevis curl \
